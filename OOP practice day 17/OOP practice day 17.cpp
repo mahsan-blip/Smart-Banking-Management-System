@@ -41,25 +41,27 @@ public:
 	long long getnationalid() {
 		return nationalid;
 	}
-	~person() {};
+	virtual ~person() {};
 };
 class bankaccount {
 protected:
 	static int accountcounter;
 	int accountnumber;
 	double initialdeposit;
+	string accounttype;
 	double balance;
 	person accountholder;
 public:
-	bankaccount():accountnumber(0),balance(0){
-		accountcounter++;
-	}
-	virtual void getinformation() {
-		accountnumber = accountcounter;
+	bankaccount() :accountnumber(0), balance(0), accounttype("Null") {}
+	virtual void getinformation(int inumber) {
+		accountnumber = inumber + 1;
 		cout << "Your Account Number:" << accountnumber << endl;
 		accountholder.getinformation();
 		cout << "Enter Initialdeposit:";
 		cin >> initialdeposit;
+		cout << "Enter Account type:Savings S /Current C:";
+		getline(cin >> ws, accounttype);
+		accountcounter++;
 	}
 	virtual void depositmoney() {
 		double depositamount = 0;
@@ -100,6 +102,7 @@ public:
 		cout << "  " << endl;
 		cout << "=====Account Information=====" << endl;
 		cout << "Account number       :" << accountnumber << endl;
+		cout << "Account type         :" << accounttype << endl;
 		accountholder.displayperson();
 		cout << "Current Balance      :" << balance << endl;
 	}
@@ -112,17 +115,13 @@ public:
 	static int gettotalaccountcounts() {
 		return accountcounter;
 	}
-	~bankaccount() {
-		cout << "Account object is destroyed" << endl;
-	}
+	~bankaccount() {}
 };
 class savingsaccount:public bankaccount {
 private:
 	double interestrate;
 public:
-	savingsaccount():interestrate(0){
-		bankaccount::accountcounter++;
-	}
+	savingsaccount() :interestrate(0) {}
 	void calculatesavingsinterest() {
 		double interest = 0.0;
 		do {
@@ -135,7 +134,7 @@ public:
 		cout << "Your Interest rate:" << interestrate << endl;
 		cout << "  " << endl;
 	}
-	void getinformation() override {
+	void getinformation(int inumber) override {
 		accountnumber = bankaccount::accountcounter + 1;
 		cout << "Your Account Number:" << accountnumber << endl;
 		accountholder.getinformation();
@@ -145,6 +144,7 @@ public:
 		} while (initialdeposit <= 0);
 		balance = balance + initialdeposit;
 		calculatesavingsinterest();
+		accountcounter++;
 	}
 	void withdrawmoney()override {
 		int digit = 0;
@@ -190,16 +190,15 @@ public:
 		cout << "Interest Amount on current balance:" << interestrate << endl;
 		cout << "  " << endl;
 	}
+	~savingsaccount() {}
 };
 class currentaccount :public bankaccount {
 private:
 	double minimumbalance;
 public:
-	currentaccount() :minimumbalance(0) {
-		bankaccount::accountnumber++;
-	}
-	void getinformation() override {
-		accountnumber = bankaccount::accountcounter + 1;
+	currentaccount() :minimumbalance(0) {}
+	void getinformation(int inumber) override {
+		accountnumber = inumber + 1;
 		cout << "Your Account Number:" << accountnumber << endl;
 		accountholder.getinformation();
 		do {
@@ -213,6 +212,7 @@ public:
 			cout << "Enter minimum balance:";
 			cin >> minimumbalance;
 		} while (minimumbalance <= 0);
+		accountcounter++;
 	}
 	void withdrawmoney()override {
 		int digit = 0;
@@ -265,6 +265,7 @@ public:
 		cout << "Minimum Balnace setted:" << minimumbalance << endl;
 		cout << "  " << endl;
 	}
+	~currentaccount(){}
 };
 void menu() {
 	cout << "  " << endl;
@@ -310,7 +311,7 @@ int main() {
 			} while (num <= 0 || num > 3);
 			loopstopper = num;
 			for (int i = loopstarter;i < loopstopper;i++) {
-				s[i].getinformation();
+				s[i].getinformation(i);
 			}
 			loopstarter = loopstopper;
 			break;
@@ -320,9 +321,9 @@ int main() {
 				cout << "How many account you want to create:";
 				cin >> num;
 			} while (num <= 0 || num > 3);
-			loopstopper = num;
+			loopstopper = loopstopper + num;
 			for (int i = loopstarter;i < loopstopper;i++) {
-				c[i].getinformation();
+				c[i].getinformation(i);
 			}
 			loopstarter = loopstopper;
 			break;
